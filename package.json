@@ -27,7 +27,7 @@
     "jsonwebtoken": "^9.0.2",
     "pg": "^8.16.3",
     "rimraf": "file:tools/build-cleanup",
-    "sql.js": "^1.13.0"
+    "sql.js": "^1.17.0"
   },
   "overrides": {
     "@electron/asar": "^4.3.4",
