@@ -1,0 +1,8 @@
+{
+  "name": "rimraf",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Literal-path cleanup adapter for the legacy temp build dependency",
+  "main": "index.cjs",
+  "engines": { "node": ">=22.12.0" }
+}

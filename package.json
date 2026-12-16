@@ -12,7 +12,7 @@
     "prestart": "npm run build:preload",
     "start": "electron .",
     "server:start": "node server/start.js",
-    "test": "node --test server/index.test.js tests/security.test.js",
+    "test": "node --test server/index.test.js tests/security.test.js tests/build-cleanup.test.js",
     "test:rules": "node scripts/run-rules-tests.cjs",
     "pack": "npm run build:preload && electron-builder --dir",
     "dist:win": "npm run build:preload && electron-builder --win nsis"
@@ -26,9 +26,16 @@
     "express": "^4.21.2",
     "jsonwebtoken": "^9.0.2",
     "pg": "^8.16.3",
+    "rimraf": "file:tools/build-cleanup",
     "sql.js": "^1.13.0"
   },
   "overrides": {
+    "@electron/asar": "^4.3.4",
+    "glob": "^14.0.6",
+    "rimraf": "$rimraf",
+    "semver@7": "^7.8.6",
+    "semver@6": "^6.3.2",
+    "semver@5": "^5.7.3",
     "minimatch@>=7.0.0 <11.0.7": "^11.0.7",
     "tar@>=7.5.22 <8.0.0": "^8.0.0"
   },
