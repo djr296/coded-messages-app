@@ -80,3 +80,36 @@ test('patched archive tool retains its packaging and exclusion APIs', async () =
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('tar entry readers return only entry bytes with independent backing memory', async () => {
+  const tar = require('tar');
+  const { gzipSync } = require('node:zlib');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'coded-tar-'));
+  try {
+    const body = Buffer.from('abc');
+    fs.writeFileSync(path.join(root, 'entry.txt'), body);
+    const archive = path.join(root, 'fixture.tar');
+    await tar.create({ cwd: root, file: archive }, ['entry.txt']);
+    const raw = fs.readFileSync(archive);
+    for (const input of [raw, gzipSync(raw)]) {
+      for (const method of ['arrayBuffer', 'bytes']) {
+        const original = Buffer.from(input);
+        let count = 0;
+        for await (const entry of tar.entries(input)) {
+          assert.equal(entry.path, 'entry.txt');
+          const result = await entry[method]();
+          const bytes = result instanceof ArrayBuffer ? new Uint8Array(result) : result;
+          assert.equal(bytes.byteLength, body.length);
+          assert.equal(bytes.buffer.byteLength, body.length);
+          assert.deepEqual(Buffer.from(bytes), body);
+          bytes.fill(0);
+          count++;
+        }
+        assert.equal(count, 1);
+        assert.deepEqual(input, original);
+      }
+    }
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
